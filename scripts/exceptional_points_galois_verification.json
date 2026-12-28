@@ -1,0 +1,290 @@
+{
+ "C1": {
+  "measured": {
+   "DP_2": {
+    "radius": 1.609823385706477e-15
+   },
+   "EP_2": {
+    "digits_lost": 8.587074464704815,
+    "radius": 3.8643322972539626e-08
+   },
+   "EP_3": {
+    "digits_lost": 10.8520598799767,
+    "radius": 7.113115816382737e-06
+   },
+   "EP_4": {
+    "digits_lost": 11.788152073790855,
+    "radius": 6.139769594462775e-05
+   },
+   "eps_mach": 2.220446049250313e-16,
+   "kappa_S": 10.403882032022077
+  },
+  "pass": true
+ },
+ "C2": {
+  "measured": {
+   "disc_equals_closed_form": true,
+   "isolated_roots": [
+    0.0,
+    1.0,
+    2.0,
+    3.2984378812835757,
+    9.701562118716424
+   ],
+   "max_width": 7.143671195514219e-101,
+   "nonzero_entries_hidden_A0": 16,
+   "points": {
+    "(13+sqrt41)/2": {
+     "lambda": "5/2+1/2*sqrt(41)",
+     "nu": [
+      2,
+      2,
+      2,
+      2
+     ],
+     "type": "DP_2"
+    },
+    "(13-sqrt41)/2": {
+     "lambda": "5/2+-1/2*sqrt(41)",
+     "nu": [
+      2,
+      2,
+      2,
+      2
+     ],
+     "type": "DP_2"
+    },
+    "0": {
+     "disc_multiplicity": 2,
+     "dmuP": "-8",
+     "lambda": "0",
+     "nu": [
+      1,
+      2,
+      3,
+      3
+     ],
+     "type": "EP_3"
+    },
+    "1": {
+     "disc_multiplicity": 1,
+     "dmuP": "2",
+     "lambda": "-1",
+     "nu": [
+      1,
+      2,
+      2,
+      2
+     ],
+     "type": "EP_2"
+    },
+    "2": {
+     "disc_multiplicity": 2,
+     "dmuP": "0",
+     "lambda": "-2",
+     "nu": [
+      2,
+      2,
+      2,
+      2
+     ],
+     "type": "DP_2"
+    }
+   },
+   "yun": {
+    "1": [
+     "-1",
+     "1"
+    ],
+    "2": [
+     "0",
+     "-64",
+     "58",
+     "-15",
+     "1"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "C3": {
+  "measured": {
+   "collision_points": 4,
+   "disc_constant": "20",
+   "disc_proportional_to_closed_form": true,
+   "galois_conjugates_agree": true,
+   "points": {
+    "(-5+sqrt5)/4": {
+     "lambda": "-3/4+3/4*sqrt(5)",
+     "nu": [
+      2,
+      2,
+      2,
+      2
+     ],
+     "type": "DP_2"
+    },
+    "(-5-sqrt5)/4": {
+     "lambda": "-3/4+-3/4*sqrt(5)",
+     "nu": [
+      2,
+      2,
+      2,
+      2
+     ],
+     "type": "DP_2"
+    },
+    "1+sqrt2": {
+     "lambda": "0+0*sqrt(2)",
+     "nu": [
+      1,
+      2,
+      2,
+      2
+     ],
+     "type": "EP_2"
+    },
+    "1-sqrt2": {
+     "lambda": "0+0*sqrt(2)",
+     "nu": [
+      1,
+      2,
+      2,
+      2
+     ],
+     "type": "EP_2"
+    }
+   },
+   "rational_roots_of_discriminant": []
+  },
+  "pass": true
+ },
+ "C4": {
+  "measured": {
+   "rows": [
+    {
+     "eps": 1e-14,
+     "kappa2_Q": 1.0000000000000002,
+     "kappa2_V": 10000000.0,
+     "kappaF_V": 10000000.0000001,
+     "kappaF_formula": 10000000.0000001,
+     "orth_defect": 2.220446049250313e-16
+    },
+    {
+     "eps": 1e-13,
+     "kappa2_Q": 1.0000000000000002,
+     "kappa2_V": 3162277.660168379,
+     "kappaF_V": 3162277.6601686953,
+     "kappaF_formula": 3162277.6601686953,
+     "orth_defect": 2.220446049250313e-16
+    },
+    {
+     "eps": 1e-12,
+     "kappa2_Q": 1.0,
+     "kappa2_V": 1000000.0,
+     "kappaF_V": 1000000.000001,
+     "kappaF_formula": 1000000.0000010001,
+     "orth_defect": 2.220446049250313e-16
+    },
+    {
+     "eps": 1e-11,
+     "kappa2_Q": 1.0,
+     "kappa2_V": 316227.766016838,
+     "kappaF_V": 316227.7660200003,
+     "kappaF_formula": 316227.7660200002,
+     "orth_defect": 1.7441739305227808e-22
+    },
+    {
+     "eps": 1e-10,
+     "kappa2_Q": 1.0,
+     "kappa2_V": 100000.0,
+     "kappaF_V": 100000.00000999999,
+     "kappaF_formula": 100000.00000999999,
+     "orth_defect": 1.192872390273074e-22
+    },
+    {
+     "eps": 1e-09,
+     "kappa2_Q": 1.0,
+     "kappa2_V": 31622.776601683785,
+     "kappaF_V": 31622.77663330657,
+     "kappaF_formula": 31622.77663330657,
+     "orth_defect": 2.220446049250313e-16
+    },
+    {
+     "eps": 1e-08,
+     "kappa2_Q": 1.0,
+     "kappa2_V": 10000.0,
+     "kappaF_V": 10000.0001,
+     "kappaF_formula": 10000.0001,
+     "orth_defect": 3.540834036442032e-21
+    },
+    {
+     "eps": 1e-07,
+     "kappa2_Q": 1.0,
+     "kappa2_V": 3162.277660168381,
+     "kappaF_V": 3162.2779763961453,
+     "kappaF_formula": 3162.2779763961453,
+     "orth_defect": 1.6101653175183958e-22
+    },
+    {
+     "eps": 1e-06,
+     "kappa2_Q": 1.0,
+     "kappa2_V": 999.9999999999998,
+     "kappaF_V": 1000.0010000000001,
+     "kappaF_formula": 1000.0009999999999,
+     "orth_defect": 1.1102230246251565e-16
+    },
+    {
+     "eps": 9.999999999999999e-06,
+     "kappa2_Q": 1.0,
+     "kappa2_V": 316.22776601683796,
+     "kappaF_V": 316.2309282944981,
+     "kappaF_formula": 316.23092829449814,
+     "orth_defect": 2.220446049250313e-16
+    },
+    {
+     "eps": 0.0001,
+     "kappa2_Q": 1.0000000000000002,
+     "kappa2_V": 100.00000000000001,
+     "kappaF_V": 100.00999999999999,
+     "kappaF_formula": 100.00999999999999,
+     "orth_defect": 2.220446049250313e-16
+    },
+    {
+     "eps": 0.001,
+     "kappa2_Q": 1.0,
+     "kappa2_V": 31.62277660168379,
+     "kappaF_V": 31.654399378285476,
+     "kappaF_formula": 31.654399378285476,
+     "orth_defect": 2.220446049250313e-16
+    },
+    {
+     "eps": 0.01,
+     "kappa2_Q": 1.0000000000000002,
+     "kappa2_V": 10.000000000000004,
+     "kappaF_V": 10.1,
+     "kappaF_formula": 10.1,
+     "orth_defect": 1.2197324405111271e-18
+    }
+   ]
+  },
+  "pass": true
+ },
+ "C5": {
+  "measured": {
+   "bisection_rel_width": 1.038891757642296e-39,
+   "kstar_exact_bracket": [
+    5.990051641167999e-22,
+    5.990051641167999e-22
+   ],
+   "kstar_grid": 2.166591770348653e-12,
+   "naive_max_bits": 124542168,
+   "overestimate_ratio": 3616983458.804021,
+   "primitive_max_bits": 70,
+   "sturm_count_W20": 20
+  },
+  "pass": true
+ },
+ "all_ok": true,
+ "seed": 20261228
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Exceptional points versus diabolic coalescences: adjugate transversality, regular Puiseux polygons, discriminant ambiguity and Galois invariance of Jordan type over quadratic fields (paper and Lean 4 formalisation)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "keywords": [
+    "exceptional points",
+    "diabolic points",
+    "matrix pencils",
+    "Jordan normal form",
+    "Weyr characteristic",
+    "adjugate",
+    "Keldysh-Lidskii",
+    "Puiseux series",
+    "discriminant",
+    "square-free factorisation",
+    "Sturm sequences",
+    "Galois theory",
+    "quadratic fields",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "description": "Paper and Lean 4 formalisation (Lean v4.36.0, Mathlib v4.36.0) of exact statements separating exceptional points from diabolic points of an affine matrix pencil A0 + mu A1 over a field. (A) The parameter derivative of det(lambda I - A(mu)) is -tr(adj(lambda I - A(mu)) A1); it vanishes for every A1 when the geometric multiplicity is at least two, and for geometric multiplicity one the adjugate is a nonzero multiple of v w^T, so the derivative is nonzero iff w^T A1 v != 0. The corner perturbation of a q x q Jordan block has characteristic polynomial (lambda - lambda*)^q - epsilon; its roots form a regular q-gon of radius |epsilon|^(1/q) with centroid lambda*, and the sensitivity |epsilon|^(1/q-1) diverges. (B) Kernel dimensions of powers of A - lambda are monotone, stabilise at the first repetition and have nonincreasing increments; nullity one forces the ladder 1, 2, ..., q. An explicit rational 4 x 4 pencil has discriminant 108 mu^2 (mu-1)(mu-2)^2 (mu^2-13mu+32)^2 with double roots at an EP3 (mu = 0) and a DP2 (mu = 2). (C) Jordan type is invariant under automorphisms of K over F for pencils with coefficients in F; a scalar matrix at a parameter outside F forces scalar coefficients, so 2 x 2 pencils have no isolated irrational DP2; an explicit rational 4 x 4 pencil has no rational coalescence, EP2 at 1 +- sqrt 2 and DP2 at (-5 +- sqrt 5)/4. (D) The eigenvector matrix of J2(0) + epsilon E21 has Frobenius condition number (1+epsilon)/sqrt(epsilon), an isometry onto an invariant subspace reduces A to lambda I + N with N nilpotent, sign variations are invariant under positive rescaling, and admissible gains of a positivity test form a convex initial segment. All 204 Lean declarations depend at most on propext, Classical.choice and Quot.sound. A deterministic stand checks floating-point splitting, exact discriminants with Yun factorisation and Sturm isolation, exact classification over Q(sqrt 2) and Q(sqrt 5), conditioning and coefficient growth."
+}

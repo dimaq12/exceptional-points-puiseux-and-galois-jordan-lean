@@ -1,0 +1,274 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\leannote}[1]{\par\smallskip\noindent{\footnotesize\textit{Lean:} #1}\par\smallskip}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\NN}{\mathbb{N}}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\sgn}{sign}
+
+\title[Exceptional points, Puiseux splitting and Galois invariance]{Exceptional Points versus Diabolic Coalescences: Adjugate Transversality, Regular Puiseux Polygons, Discriminant Ambiguity and Galois Invariance of Jordan Type over Quadratic Fields}
+\author{Dmitry Serikov}
+\date{}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+
+\begin{abstract}
+For an affine matrix pencil $A(\mu)=A_0+\mu A_1$ over a field we formalize in Lean~4 with Mathlib a chain of exact statements separating defective coalescences of eigenvalues (exceptional points) from semisimple ones (diabolic points). (A) The parameter derivative of $P(\lambda,\mu)=\det(\lambda I-A(\mu))$ equals $-\tr(\adj(\lambda I-A(\mu))A_1)$; it vanishes for every $A_1$ when the geometric multiplicity is at least two, and when it is one the adjugate is a nonzero multiple of $v w^\top$, so the derivative is nonzero exactly when $w^\top A_1v\ne0$. The corner perturbation of a Jordan block has characteristic polynomial $(\lambda-\lambda^*)^q-\varepsilon$; its roots form a regular $q$-gon of radius $|\varepsilon|^{1/q}$ with centroid $\lambda^*$, and the sensitivity $|\varepsilon|^{1/q-1}$ diverges, while for semisimple perturbations eigenvalues move by at most $\|D\|$. (B) Kernel dimensions $\nu_k=\dim\ker(A-\lambda)^k$ are monotone, stabilise at the first repetition and have nonincreasing increments; nullity one forces the ladder $\nu_k=k$ up to the algebraic multiplicity. On an explicit rational $4\times4$ pencil the discriminant $108\mu^2(\mu-1)(\mu-2)^2(\mu^2-13\mu+32)^2$ has double roots at $\mu=0$, an exceptional point of order three, and at $\mu=2$, a diabolic point of order two: the discriminant alone cannot distinguish them, the kernel ladder can. (C) For an automorphism $\sigma$ of $K$ over $F$, every $\nu_k$ of a pencil with coefficients in $F$ is the same at $(\mu,\lambda)$ and at $(\sigma\mu,\sigma\lambda)$. A scalar matrix at a parameter outside $F$ forces $A_0$ and $A_1$ to be scalar, so a $2\times2$ pencil over $F$ has no isolated semisimple double eigenvalue at an irrational parameter. An explicit $4\times4$ pencil over $\QQ$ has no coalescence at rational parameters, exceptional points of order two at $1\pm\sqrt2$ and diabolic points at $(-5\pm\sqrt5)/4$. (D) The unit-column eigenvector matrix of $J_2(0)+\varepsilon E_{21}$ has Frobenius condition number $(1+\varepsilon)/\sqrt\varepsilon$, whereas an isometry onto an invariant subspace represents the operator as $\lambda I+N$ with $N$ nilpotent; sign variations are invariant under positive rescaling, and the gains keeping $B+kA$ positive form a convex initial segment. A deterministic stand checks floating-point splitting, exact discriminants with Yun factorisation and Sturm isolation, exact classification over $\QQ(\sqrt2)$ and $\QQ(\sqrt5)$, conditioning and coefficient growth.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Setting}
+When two or more eigenvalues of a matrix family $A(\mu)$ collide at $\mu=\mu^*$, two cases are generic in different senses. At a \emph{diabolic point} the matrix $A(\mu^*)$ is semisimple at the collision, and the eigenvalues depend on $\mu$ in a Lipschitz way along lines. At an \emph{exceptional point} the eigenvectors coalesce too, $A(\mu^*)$ carries a Jordan block, and perturbations split the eigenvalue like a root of the perturbation size. The second case is the subject of the perturbation theory of Kato \cite{Kato1966} and of Lidskii \cite{Lidskii1966}, refined by Moro, Burke and Overton \cite{MoroBurkeOverton1997}; Arnold \cite{Arnold1971} classified normal forms of families; Berry \cite{Berry2004} and Heiss \cite{Heiss2012} describe the physics of the two kinds of degeneracy, and Wilkinson \cite{Wilkinson1965} explains why a numerical eigenvalue solver sees the first only through the $\varepsilon_{\mathrm{mach}}^{1/q}$ law. Exact tools for locating collisions are the discriminant of $P(\cdot,\mu)$, square-free factorisation \cite{Yun1976} and remainder sequences \cite{Collins1967}.
+
+\subsection{Results}
+\begin{enumerate}[label=(\Alph*)]
+\item \emph{Adjugate and Puiseux splitting} (Section~\ref{sec:keldysh}): Theorems~\ref{thm:jacobi}--\ref{thm:lipschitz}.
+\item \emph{Kernel ladders and discriminant ambiguity} (Section~\ref{sec:weyr}): Theorems~\ref{thm:ladder}--\ref{thm:ambiguity}.
+\item \emph{Galois invariance} (Section~\ref{sec:galois}): Theorems~\ref{thm:galois}--\ref{thm:quadratic}.
+\item \emph{Deflation, sign variations and positivity} (Section~\ref{sec:deflation}): Theorems~\ref{thm:cond}--\ref{thm:shield}.
+\end{enumerate}
+
+\subsection{Priority}
+The adjugate formula for the derivative of a determinant is Jacobi's; the Keldysh--Lidskii first-order criterion, the Puiseux law and the classification of degeneracies are classical \cite{Kato1966,Lidskii1966,MoroBurkeOverton1997,Arnold1971}; that discriminants do not detect Jordan structure is folklore in the physics literature \cite{Berry2004,Heiss2012}; square-free factorisation and remainder sequences are \cite{Yun1976,Collins1967}. That conjugate parameters share Jordan type is an elementary consequence of the Galois action. What we add is a complete formal proof of the chain, two explicit rational certificates (Theorems~\ref{thm:ambiguity} and~\ref{thm:quadratic}), and the observation that the rigidity statement of Theorem~\ref{thm:scalar} holds in every dimension.
+
+\subsection{Scope}\label{sec:scope}
+Algebraic multiplicity is defined as $\nu_n$, the dimension of the generalized kernel (Fitting's lemma), and not as a root multiplicity of the characteristic polynomial; the two agree by standard theory, which is not formalized here. The certified pencils are stated in block form; the stand conjugates them by a fixed invertible rational matrix and recomputes every invariant exactly. Theorem~\ref{thm:shield} shows that exact bisection on the gain is sound; the exact positivity test itself (Sturm counts on $[-1,1]$) is carried out only in the stand.
+
+\section{Adjugate transversality and Puiseux polygons}\label{sec:keldysh}
+
+Throughout $K$ is a field, $n$ a finite index type, and $A_0,A_1\in K^{n\times n}$. For fixed $\lambda$ we write $p_\lambda(X)=\det((\lambda I-A_0)-XA_1)\in K[X]$, so that $p_\lambda(\mu)=P(\lambda,\mu)$, and $\partial_\mu P(\lambda,\mu)=p_\lambda'(\mu)$.
+\leannote{\lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.muPoly}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.dmuP}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.eval_muPoly}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.muPoly_comp}}
+
+\begin{theorem}[Jacobi]\label{thm:jacobi}
+For $B,C\in K^{n\times n}$, the derivative at $0$ of $\det(B+XC)$ is $\sum_j\det(B\text{ with column }j\text{ replaced by }Ce_j)=\tr(\adj(B)C)$. Consequently $\partial_\mu P(\lambda,\mu)=-\tr(\adj(\lambda I-A(\mu))A_1)$.
+\end{theorem}
+\leannote{\lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.map_add_X_smul_apply}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.eval_zero_derivative_det_add_X_smul}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.sum_det_updateCol_eq_trace}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.eval_zero_derivative_det_add_X_smul_eq_trace}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.dmuP_eq_neg_trace}}
+
+\begin{theorem}[diabolic signature]\label{thm:dp}
+If $\dim\ker(\lambda I-A(\mu))\ge2$, then every matrix obtained from $\lambda I-A(\mu)$ by replacing one column has determinant zero, $\adj(\lambda I-A(\mu))=0$, and $\partial_\mu P(\lambda,\mu)=0$ for every $A_1$.
+\end{theorem}
+\leannote{\lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.det_updateCol_eq_zero_of_two_le}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.adjugate_eq_zero_of_two_le}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.dmuP_eq_zero_of_two_le}}
+
+\begin{theorem}[Keldysh--Lidskii transversality]\label{thm:ep}
+Let $M=\lambda I-A(\mu)$ with $\dim\ker M=1$, $Mv=0$, $w^\top M=0$, $v,w\ne0$. Then $\adj M=c\,vw^\top$ with $c\ne0$, so $\partial_\mu P(\lambda,\mu)=-c\,w^\top A_1v$, and $\partial_\mu P(\lambda,\mu)\ne0$ if and only if $w^\top A_1v\ne0$.
+\end{theorem}
+The proof uses rank--nullity, $\dim\ker M^\top=\dim\ker M$, the identities $M\adj M=\adj M\,M=0$ (which force every column of $\adj M$ into $\ker M$ and every row into $\ker M^\top$), and nonvanishing of the adjugate when the rank is $n-1$, obtained by completing $M$ to an invertible matrix with a rank-one update.
+\leannote{\lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.finrank_ker_add_rank}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.det_eq_zero_of_finrank_ker_pos}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.eq_smul_of_finrank_ker_eq_one}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.finrank_ker_transpose}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.adjugate_ne_zero_of_finrank_eq_one}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.adjugate_eq_smul_vecMulVec}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.trace_smul_vecMulVec_mul}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.dmuP_eq_of_finrank_eq_one}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.dmuP_ne_zero_iff}}
+
+For $q=m+2\ge2$ let $J_q(\lambda^*)+\varepsilon E_{q1}$ be the Jordan block with the corner entry $\varepsilon$.
+\leannote{\lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.jordanCorner}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.jordanCorner_zero_zero}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.jordanCorner_last_zero}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.jordanCorner_of_ne}}
+
+\begin{theorem}[regular Puiseux polygon]\label{thm:puiseux}
+$\det(\lambda I-J_q(\lambda^*)-\varepsilon E_{q1})=(\lambda-\lambda^*)^q-\varepsilon$. For $\varepsilon=re^{i\theta}$ with $r>0$, put $\zeta_q=e^{2\pi i/q}$ (a primitive $q$-th root of unity) and $\lambda_k=\lambda^*+r^{1/q}e^{i\theta/q}\zeta_q^k$. Then $(\lambda_k-\lambda^*)^q=\varepsilon$, $|\lambda_k-\lambda^*|=r^{1/q}$, the $\lambda_k$ with $k<q$ are pairwise distinct, every root of the characteristic polynomial is one of them, and $\sum_{k<q}\lambda_k=q\lambda^*$.
+\end{theorem}
+\leannote{\lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.charpoly_jordanCorner}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.eval_charpoly_jordanCorner}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.zeta}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.zeta_isPrimitiveRoot}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.puiseuxRoot}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.puiseuxRoot_eq}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.puiseuxRoot_sub_pow}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.norm_puiseuxRoot_sub}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.puiseuxRoot_injOn}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.exists_puiseuxRoot_eq}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.eigen_jordanCorner_iff}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.sum_puiseuxRoot}}
+
+\begin{theorem}[sensitivity]\label{thm:sens}
+$|\lambda_k-\lambda^*|/|\varepsilon|=|\varepsilon|^{1/q-1}$, and for $q\ge2$ this tends to $+\infty$ as $|\varepsilon|\to0^+$.
+\end{theorem}
+\leannote{\lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.sensitivity_eq}, \lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.tendsto_sensitivity}}
+
+\begin{theorem}[semisimple contrast]\label{thm:lipschitz}
+In a complex normed space, if $cv+Dv=\tilde\lambda v$ with $v\ne0$ and $D$ bounded, then $|\tilde\lambda-c|\le\|D\|$.
+\end{theorem}
+\leannote{\lean{ExceptionalPointsExact.KeldyshTransversalityAndPuiseuxSplitting.norm_eigen_sub_le}}
+
+\section{Kernel ladders and the discriminant ambiguity}\label{sec:weyr}
+
+For $M\in K^{n\times n}$ and $\lambda\in K$ let $\nu_k=\dim\ker(M-\lambda I)^k$ and $\mathrm{alg}=\nu_{|n|}$; the increments $w_k=\nu_{k+1}-\nu_k$ form the Weyr sequence.
+\leannote{\lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.shiftOp}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.mulVecLin_pow}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_eq}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.algMult}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.weyr}}
+
+\begin{theorem}[kernel ladder]\label{thm:ladder}
+$\nu_0=0$; $\nu_k$ is nondecreasing and at most $|n|$; if $\nu_k=\nu_{k+1}$ then $\nu_{k+j}=\nu_k$ for all $j$, in particular $\nu_k=\mathrm{alg}$ for $k\ge|n|$; the increments are nonincreasing, $w_k\le w_0=\nu_1$; and $\nu_1=1$ implies $\nu_{k+1}\le\nu_k+1$.
+\end{theorem}
+The proof of the increment inequality compares ranges: $\nu_k+\rk(M-\lambda)^k=|n|$, and $(M-\lambda)$ maps $\operatorname{range}(M-\lambda)^k$ onto $\operatorname{range}(M-\lambda)^{k+1}$ with kernel inside $\ker(M-\lambda)$.
+\leannote{\lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_zero}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.ker_pow_mono}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_mono}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_le_card}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_stable}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_eq_nu_card}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_le_algMult}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.finrank_range_pow_eq}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_add_finrank_range}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_succ_eq}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.weyr_succ_le}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.weyr_le_weyr_zero}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.weyr_zero}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_succ_le_of_nu_one}}
+
+\begin{theorem}[classification]\label{thm:classify}
+Let $\mathrm{alg}=q\ge1$. Then $\nu_1=1$ if and only if $\nu_k=k$ for all $k\le q$ (a single Jordan block, an exceptional point $EP_q$); in that case $q\ge2$ implies $\nu_1\ne\nu_2$. If $\nu_1=\nu_2$ then $\mathrm{alg}=\nu_1$ (the eigenvalue is semisimple, a diabolic point $DP_{\nu_1}$ when $\nu_1\ge2$). If $\det(M-\lambda)\ne0$ then all $\nu_k=0$, and if $M=\lambda I$ then all $\nu_k=|n|$ for $k\ge1$. Finally $\dim\ker(\lambda I-M)=\nu_1$, and $\nu_1=1$ gives a one-dimensional kernel of $\lambda I-M$.
+\end{theorem}
+The statement \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.dp_classify} records the trivial direction $\nu_1=m\Leftrightarrow(\nu_1=m\wedge\nu_2=m)$ under $\mathrm{alg}=m$; its content is Theorem~\ref{thm:ladder}.
+\leannote{\lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.ep_classify}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.ep_not_semisimple}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.algMult_eq_of_nu_one_eq_nu_two}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_eq_zero_of_det_ne_zero}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_eq_card_of_eq_smul}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_one_eq}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.finrank_ker_eq_one_of}}
+
+For block-diagonal matrices the ladders add.
+\leannote{\lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.mulVec_fromBlocks_eq_zero_iff}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.finrank_ker_fromBlocks}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.fromBlocks_sub_smul_one}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.fromBlocks_pow}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_fromBlocks}}
+
+\begin{lemma}\label{lem:discr}
+For a monic $g$ of positive degree over a commutative ring, $\disc((X-a)g)=g(a)^2\disc g$.
+\end{lemma}
+\leannote{\lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.natDegree_derivative_of_monic}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.two_mul_div_two_aux}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.discr_X_sub_C_mul}}
+
+\begin{example}\label{ex:pencil}
+Let $C(\mu)$ be the companion matrix of $X^3-3\mu X-2\mu$, with columns $e_2,e_3,(2\mu,3\mu,0)^\top$, and let $A(\mu)=C(\mu)\oplus(\mu-4)$, so $A_0=C(0)\oplus(-4)$ and $A_1$ has the column $(2,3,0)^\top$ in the third position of the first block and $1$ in the second block. Its characteristic polynomial is $\chi_\mu(X)=(X-\mu+4)(X^3-3\mu X-2\mu)$.
+\end{example}
+\leannote{\lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.comp3}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.A0}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.A1}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.A0_add_smul_A1}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.charpoly_comp3}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.charpoly_one}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.cubicG}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.charP}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.charpoly_pencil}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.cubicG_monic}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.cubicG_natDegree}}
+
+\begin{theorem}[discriminant ambiguity]\label{thm:ambiguity}
+For the pencil of Example~\ref{ex:pencil}, regarded as a polynomial in $X$ over $\QQ[\mu]$,
+\[\disc\chi_\mu=108\,\mu^2(\mu-1)(\mu-2)^2(\mu^2-13\mu+32)^2\neq0,\]
+with root multiplicity $2$ at both $\mu=0$ and $\mu=2$. At $\mu=0$, $\lambda=0$: $\nu_1=1$, $\mathrm{alg}=3$, $(\nu_1,\nu_2,\nu_3)=(1,2,3)$, and $\partial_\mu P(0,0)=-8$ (an $EP_3$). At $\mu=2$, $\lambda=-2$: $\nu_1=\nu_2=\mathrm{alg}=2$ and $\partial_\mu P(-2,2)=0$ (a $DP_2$).
+\end{theorem}
+\leannote{\lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.discr_cubicG}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.discr_charP}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.discr_charP_ne_zero}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.rootMultiplicity_zero_discr}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.rootMultiplicity_two_discr}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.det_pencil}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.muPoly_pencil}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.dmuP_zero_zero}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.comp3_zero_pow_three}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_comp3_zero_one}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.algMult_comp3_zero}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_comp3_zero}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_minus_four}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_pencil_zero}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.algMult_pencil_zero}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.comp3_two_shift}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_comp3_two_one}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_comp3_two_two}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_minus_two}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_pencil_two_one}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.nu_pencil_two_two}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.algMult_pencil_two}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.dmuP_two}, \lean{ExceptionalPointsExact.DiscriminantAmbiguityAndWeyrNilpotentClassifier.discriminant_ambiguity}}
+
+\begin{remark}
+With the convention $\disc f=(-1)^{d(d-1)/2}\operatorname{Res}(f,f')$ for monic $f$ of degree $d$ the constant is $108$; other normalisations change the sign or the constant, but not the roots or their multiplicities. The point $\mu=1$ is a simple root of the discriminant and an $EP_2$ at $\lambda=-1$; the irrational roots $(13\pm\sqrt{41})/2$ are double roots and diabolic (Section~\ref{sec:numerics}).
+\end{remark}
+
+\section{Galois invariance of Jordan type}\label{sec:galois}
+
+Let $F\subseteq K$ be fields and $\sigma$ an automorphism of $K$ over $F$, applied entrywise to matrices.
+\leannote{\lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.map_mulVec_comp}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.mulVec_map_eq_zero}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.finrank_ker_map}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.map_sub_smul_one}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.map_pow'}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.nu_map}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.algMult_map}}
+
+\begin{theorem}\label{thm:galois}
+For a polynomial family $A(\mu)=\sum_{j\le d}\mu^jA_j$ with $A_j\in F^{n\times n}$, $\nu_k(A(\sigma\mu),\sigma\lambda)=\nu_k(A(\mu),\lambda)$ for all $k$; in particular the algebraic multiplicities agree and $(\mu,\lambda)$ is an $EP_q$ or a $DP_m$ exactly when $(\sigma\mu,\sigma\lambda)$ is.
+\end{theorem}
+The map $\sigma$ is a semilinear bijection of $\ker B$ onto $\ker\sigma(B)$, so both kernels have the same dimension.
+\leannote{\lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.evalFam}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.evalFam_map}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.nu_evalFam_conj}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.pencilK}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.pencilK_map}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.nu_pencilK_conj}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.algMult_pencilK_conj}}
+
+\begin{theorem}[rigidity]\label{thm:scalar}
+If $\mu\in K\setminus F$ and $A_0+\mu A_1=\lambda I$ with $A_0,A_1\in F^{n\times n}$, then $A_0$ and $A_1$ are scalar. If $\nu_1=|n|$ then $A(\mu)=\lambda I$. Consequently a $2\times2$ pencil over $F$ with a semisimple double eigenvalue at a parameter outside $F$ is scalar for every parameter: there is no isolated irrational $DP_2$ in dimension two.
+\end{theorem}
+\leannote{\lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.eq_zero_of_add_mul_eq_zero}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.scalar_of_pencilK_eq_smul}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.eq_zero_of_finrank_ker_eq_card}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.eq_smul_of_nu_one_eq_card}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.no_isolated_irrational_dp2}}
+
+\begin{lemma}\label{lem:two}
+For $N\in K^{2\times2}$: $N^2=\tr N\cdot N-\det N\cdot I$. If $N=M-\lambda I\ne0$ is singular then $\nu_1=1$; if moreover $\tr N=0$ then $N^2=0$ and $\nu_2=2$, while $\tr N\ne0$ gives $\nu_k=1$ for $k\ge1$. If $(\tr M)^2-4\det M\ne0$ then $\mathrm{alg}\le1$, and $\mathrm{alg}>0$ forces $\det(M-\lambda I)=0$ in any dimension.
+\end{lemma}
+\leannote{\lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.sq_eq_trace_det}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.nu_one_of_singular}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.pow_eq_zero_of_trace_eq_zero}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.nu_two_of_nilpotent}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.nu_stable_of_trace_ne_zero}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.algMult_le_one_of_discr}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.det_eq_zero_of_algMult_pos}}
+
+Let $C(\mu)=\begin{psmallmatrix}\mu&1\\-2\mu-1&-\mu\end{psmallmatrix}$, $D(\mu)=\begin{psmallmatrix}\mu&1\\1&\mu+1\end{psmallmatrix}$ and $B(\mu)=C(\mu)\oplus D(\mu)=B_0+\mu B_1$ over $\QQ$. Then $\det(C-\lambda)=\lambda^2-\mu^2+2\mu+1$, $\tr(C-\lambda)=-2\lambda$, $\det(D-\lambda)=(\lambda-\mu)^2-(\lambda-\mu)-1$ and $\tr(D-\lambda)=2(\mu-\lambda)+1$.
+\leannote{\lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.Cb}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.Db}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.B0}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.B1}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.pencilK_B}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.nu_pencilK_B}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.algMult_pencilK_B}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.Cb_sub_ne_zero}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.Db_sub_ne_zero}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.det_Cb_sub}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.det_Db_sub}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.trace_Cb_sub}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.trace_Db_sub}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.rat_sq_ne_two}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.rat_sq_ne_five}}
+
+We realise $\QQ(\sqrt d)$ as $\QQ[\omega]/(\omega^2-d)$ for $d=2,5$; it is a field because $d$ is not a rational square, and conjugation $\omega\mapsto-\omega$ is a $\QQ$-automorphism.
+\leannote{\lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.factNotSqTwo}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.Q2}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.omega_sq_two}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.star_omega_two}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.factNotSqFive}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.Q5}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.omega_sq_five}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.star_omega_five}}
+
+\begin{theorem}[quadratic certificates]\label{thm:quadratic}
+For every rational $q$ and every $\lambda$ in a field of characteristic zero, $\mathrm{alg}(B(q),\lambda)\le1$. Over $\QQ(\sqrt2)$, at $\mu=1+\sqrt2\notin\QQ$ and $\lambda=0$ one has $\nu_1=1$, $\nu_2=2=\mathrm{alg}$ (an $EP_2$), and the same holds at $\mu=1-\sqrt2$. Over $\QQ(\sqrt5)$, at $\mu=(-5+\sqrt5)/4\notin\QQ$ and $\lambda=(-3+3\sqrt5)/4$ one has $\nu_1=\nu_2=\mathrm{alg}=2$ (a $DP_2$), and the same holds at the conjugates $\mu=(-5-\sqrt5)/4$, $\lambda=(-3-3\sqrt5)/4$.
+\end{theorem}
+The conjugate statements are obtained from Theorem~\ref{thm:galois}, not by a second computation.
+\leannote{\lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.algMult_le_one_rational}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.ep2_sqrt2}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.ep2_sqrt2_conj}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.one_add_omega_irrational}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.mu5}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.lam5}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.dp2_sqrt5}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.star_mu5}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.star_lam5}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.dp2_sqrt5_conj}, \lean{ExceptionalPointsExact.GaloisJordanInvarianceOverQuadraticFields.mu5_irrational}}
+
+\begin{remark}
+The diabolic points of $B$ are collisions between the two blocks, which is consistent with Theorem~\ref{thm:scalar}: within one $2\times2$ block an irrational $DP_2$ cannot occur. The discriminant of $B(\mu)$ is $20(\mu^2-2\mu-1)(4\mu^2+10\mu+5)^2$, so $B$ has exactly four coalescence points, none rational.
+\end{remark}
+
+\section{Orthonormal deflation, sign variations and positivity}\label{sec:deflation}
+
+Let $J_\varepsilon=\begin{psmallmatrix}0&1\\\varepsilon&0\end{psmallmatrix}$, $V_\varepsilon=(1+\varepsilon)^{-1/2}\begin{psmallmatrix}1&1\\\sqrt\varepsilon&-\sqrt\varepsilon\end{psmallmatrix}$ and $\|M\|_F=(\sum_{ij}M_{ij}^2)^{1/2}$.
+\leannote{\lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.frob}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.Jeps}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.Veps}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.VepsInv}}
+
+\begin{theorem}[eigenvector conditioning]\label{thm:cond}
+For $\varepsilon\ge0$, $J_\varepsilon V_\varepsilon=V_\varepsilon\operatorname{diag}(\sqrt\varepsilon,-\sqrt\varepsilon)$ and $\|V_\varepsilon\|_F=\sqrt2$. For $\varepsilon>0$, $V_\varepsilon^{-1}=\frac{\sqrt{1+\varepsilon}}{2\sqrt\varepsilon}\begin{psmallmatrix}\sqrt\varepsilon&1\\\sqrt\varepsilon&-1\end{psmallmatrix}$, $\|V_\varepsilon^{-1}\|_F^2=(1+\varepsilon)^2/(2\varepsilon)$, and $\|V_\varepsilon\|_F\|V_\varepsilon^{-1}\|_F=(1+\varepsilon)/\sqrt\varepsilon\ge\varepsilon^{-1/2}\to\infty$ as $\varepsilon\to0^+$.
+\end{theorem}
+\leannote{\lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.Jeps_mul_Veps}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.Veps_mul_VepsInv}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.sum_sq_Veps}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.sum_sq_VepsInv}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.frob_Veps}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.frob_mul_frob}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.frob_mul_frob_ge}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.tendsto_inv_sqrt}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.tendsto_frob_mul_frob}}
+
+\begin{theorem}[orthonormal block reduction]\label{thm:deflation}
+Let $E,F$ be Hilbert spaces over $\RR$ or $\CC$ and $Q:F\to E$ bounded with $Q^*Q=I$. Then $\|Qx\|=\|x\|$ and $\|Q\|\le1$; every linear isometry satisfies $Q^*Q=I$; every finite-dimensional subspace is the range of an isometry from $\mathbb K^q$. If the range of $Q$ is invariant under $A$, then $(Q^*BQ)^k=Q^*B^kQ$ for $B=A-\lambda$, and if $(A-\lambda)^q$ vanishes on the range, then $Q^*AQ=\lambda I+N$ with $N=Q^*(A-\lambda)Q$ and $N^q=0$.
+\end{theorem}
+\leannote{\lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.adjoint_comp_isometry}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.norm_apply_of_adjoint_comp}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.opNorm_le_one_of_adjoint_comp}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.exists_isometry_onto}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.compress_pow}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.orthonormal_block_reduction}}
+
+For a list $x$ over an ordered ring let $V(x)$ be the number of sign changes of the list of signs of $x$ with zeros removed.
+\leannote{\lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.svSigns}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.signVariations}}
+
+\begin{theorem}[sign variations]\label{thm:signvar}
+$V$ depends only on the signs of the entries; $V(c_0x_0,\dots,c_mx_m)=V(x_0,\dots,x_m)$ for $c_i>0$, in particular for a common positive factor such as the content removed from a pseudo-remainder; $V(-x)=V(x)$; and $V(x)\le m$ for $m+1$ entries.
+\end{theorem}
+\leannote{\lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.signVariations_congr}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.map_sign_zipWith_mul}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.signVariations_zipWith_mul}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.signVariations_map_mul}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.svSigns_map_neg}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.signVariations_map_neg}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.svSigns_le}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.signVariations_le}}
+
+\begin{theorem}[positivity family]\label{thm:shield}
+For real functions $A,B$ on a set $S$ call $k$ admissible if $B+kA>0$ on $S$. The admissible gains form a convex set. If $B>0$ on $S$ and $k_1$ is admissible, every $k\in[0,k_1]$ is admissible, by $B+kA=(1-k/k_1)B+(k/k_1)(B+k_1A)$. Hence if $k\ge0$ is admissible and $k_{\mathrm{hi}}\ge0$ is not, then $k<k_{\mathrm{hi}}$: bisection with an exact positivity test brackets the supremum of admissible gains.
+\end{theorem}
+\leannote{\lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.IsShield}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.isShield_convex}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.isShield_of_le}, \lean{ExceptionalPointsExact.OrthogonalSchurDeflationAndPrimitiveSturm.lt_of_isShield_not}}
+
+\section{Numerical verification}\label{sec:numerics}
+%% BEGIN GENERATED:numerics
+The script \code{scripts/verify_exceptional_points_galois.py} (Python with exact rational arithmetic, an exact implementation of $\QQ(\sqrt d)$, and NumPy and SciPy on one thread for the floating-point parts) writes \code{scripts/exceptional_points_galois_verification.json}; two runs give byte-identical output, and all checks pass (\code{all_ok} is true).
+\subsection*{C1: floating-point splitting}
+With a fixed integer similarity $S$ ($\kappa_2(S)=10.40$) and $\lambda^*=\frac12$, \code{numpy.linalg.eigvals} applied to $SJS^{-1}$ returns the following largest distances from $\lambda^*$, where $J=\lambda^*I_4+\sum_{i<q}E_{i,i+1}$ has Jordan blocks of sizes $q,1,\dots,1$ and the $DP_2$ matrix is $\operatorname{diag}(\lambda^*,\lambda^*,2,-1)$; the last column is $16+\log_{10}$ of the distance.
+\begin{center}\begin{tabular}{lcc}\toprule type & radius & digits lost\\\midrule
+$EP_2$ & $3.86\cdot10^{-8}$ & 8.6\\
+$EP_3$ & $7.11\cdot10^{-6}$ & 10.9\\
+$EP_4$ & $6.14\cdot10^{-5}$ & 11.8\\
+$DP_2$ & $1.61\cdot10^{-15}$ & --\\
+\bottomrule\end{tabular}\end{center}
+The radii follow $\varepsilon_{\mathrm{mach}}^{1/q}$ with $\varepsilon_{\mathrm{mach}}=2.22\cdot10^{-16}$, as Theorems~\ref{thm:puiseux} and~\ref{thm:lipschitz} predict.
+\subsection*{C2: the pencil of Example~\ref{ex:pencil}, hidden}
+Both coefficients are conjugated by a fixed rational matrix, after which $A_0$ has 16 nonzero entries. The bivariate characteristic polynomial is interpolated exactly from seven parameter values and checked at two more; the discriminant, computed as a Sylvester resultant and interpolated, equals the closed form of Theorem~\ref{thm:ambiguity} exactly. Yun's algorithm returns the simple factor $\mu-1$ and the double factor $\mu(\mu-2)(\mu^2-13\mu+32)$. Primitive Sturm bisection isolates the five real roots of the square-free part, the irrational ones in intervals of width below $7.14\cdot10^{-101}$. The exact kernel ladders are
+\begin{center}\begin{tabular}{lllll}\toprule $\mu$ & $\lambda$ & $(\nu_1,\dots,\nu_4)$ & type & $\partial_\mu P$\\\midrule
+$0$ & $0$ & (1, 2, 3, 3) & EP$_3$ & $-8$\\
+$1$ & $-1$ & (1, 2, 2, 2) & EP$_2$ & $2$\\
+$2$ & $-2$ & (2, 2, 2, 2) & DP$_2$ & $0$\\
+$(13\pm\sqrt{41})/2$ & $(5\pm\sqrt{41})/2$ & (2, 2, 2, 2) & DP$_2$ & --\\
+\bottomrule\end{tabular}\end{center}
+so the double roots $0$ and $2$ of the discriminant are told apart only by the ladder; the irrational pair is computed in $\QQ(\sqrt{41})$.
+\subsection*{C3: the pencil $B$ over quadratic fields}
+After the same hidden conjugation, the discriminant of $B$ equals $20(\mu^2-2\mu-1)(4\mu^2+10\mu+5)^2$ exactly and has no rational root. Exact elimination in $\QQ(\sqrt2)$ and $\QQ(\sqrt5)$ gives the ladder $(1,2,2,2)$ ($EP_2$, $\lambda=0$) at $1\pm\sqrt2$ and $(2,2,2,2)$ ($DP_2$, $\lambda=(-3\pm3\sqrt5)/4$) at $(-5\pm\sqrt5)/4$; the conjugate points, computed independently, agree with Theorem~\ref{thm:galois}. These are all 4 coalescence points of $B$.
+\subsection*{C4: conditioning}
+For $J_\varepsilon$ the eigenvector matrix $V_\varepsilon$ and the orthogonal Schur factor $Q$ returned by \code{scipy.linalg.schur} give
+\begin{center}\begin{tabular}{lccc}\toprule $\varepsilon$ & $\kappa_2(V_\varepsilon)$ & $\|V_\varepsilon\|_F\|V_\varepsilon^{-1}\|_F$ & $\kappa_2(Q)$\\\midrule
+$10^{-14}$ & $1.00\cdot10^{7}$ & $1.00\cdot10^{7}$ & $1.000000000000000$\\
+$10^{-10}$ & $1.00\cdot10^{5}$ & $1.00\cdot10^{5}$ & $1.000000000000000$\\
+$10^{-6}$ & $1.00\cdot10^{3}$ & $1.00\cdot10^{3}$ & $1.000000000000000$\\
+$10^{-2}$ & $1.00\cdot10^{1}$ & $1.01\cdot10^{1}$ & $1.000000000000000$\\
+\bottomrule\end{tabular}\end{center}
+and on all thirteen values $\varepsilon=10^{-14},\dots,10^{-2}$ the Frobenius product matches $(1+\varepsilon)/\sqrt\varepsilon$ to relative error below $10^{-6}$ (Theorem~\ref{thm:cond}) and $\|Q^\top Q-I\|_{\max}\le2.22\cdot10^{-16}$.
+\subsection*{C5: coefficient growth and exact bisection}
+For $W_{20}=\prod_{k=1}^{20}(X-k)$ the pseudo-remainder Sturm sequence without content removal reaches integer coefficients of $124542168$ bits; removing the content, which leaves all sign variations unchanged by Theorem~\ref{thm:signvar}, keeps every coefficient within 70 bits, and the sequence counts 20 roots in $(0,21]$. For the near-degenerate eighth-degree positivity test $B(u)=\prod_{j=1}^4((u-u_j)^2+\delta^2)$ on $[-1,1]$ with $\delta=10^{-10}$ and $A=-1$, exact bisection with Sturm counts, sound by Theorem~\ref{thm:shield}, brackets the largest admissible gain $k^*=5.99\cdot10^{-22}$ to relative width $1.04\cdot10^{-39}$, while the minimum over a uniform $50000$-point grid is $2.17\cdot10^{-12}$, too large by a factor $3.62\cdot10^{9}$.
+%% END GENERATED:numerics
+
+\section{Formalization}
+The development consists of four modules on top of Mathlib for Lean~4.36.0. It contains no \code{sorry}, no \code{native_decide} and no additional axioms; every declaration depends at most on \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The file \code{AxiomAudit.lean} prints the axioms of every declaration below, and every declaration is cited exactly once in the text.
+
+%% BEGIN GENERATED:inventory
+Total: 204 declarations (the prefix \code{ExceptionalPointsExact.<Module>.} is omitted below). \begin{flushleft}
+\texttt{KeldyshTransversalityAndPuiseuxSplitting} (40)\\
+{\footnotesize \code{map_add_X_smul_apply}, \code{eval_zero_derivative_det_add_X_smul}, \code{sum_det_updateCol_eq_trace}, \code{eval_zero_derivative_det_add_X_smul_eq_trace}, \code{muPoly}, \code{dmuP}, \code{eval_muPoly}, \code{muPoly_comp}, \code{dmuP_eq_neg_trace}, \code{det_updateCol_eq_zero_of_two_le}, \code{adjugate_eq_zero_of_two_le}, \code{dmuP_eq_zero_of_two_le}, \code{finrank_ker_add_rank}, \code{det_eq_zero_of_finrank_ker_pos}, \code{eq_smul_of_finrank_ker_eq_one}, \code{finrank_ker_transpose}, \code{adjugate_ne_zero_of_finrank_eq_one}, \code{adjugate_eq_smul_vecMulVec}, \code{trace_smul_vecMulVec_mul}, \code{dmuP_eq_of_finrank_eq_one}, \code{dmuP_ne_zero_iff}, \code{jordanCorner}, \code{jordanCorner_zero_zero}, \code{jordanCorner_last_zero}, \code{jordanCorner_of_ne}, \code{charpoly_jordanCorner}, \code{eval_charpoly_jordanCorner}, \code{zeta}, \code{zeta_isPrimitiveRoot}, \code{puiseuxRoot}, \code{puiseuxRoot_eq}, \code{puiseuxRoot_sub_pow}, \code{norm_puiseuxRoot_sub}, \code{puiseuxRoot_injOn}, \code{exists_puiseuxRoot_eq}, \code{eigen_jordanCorner_iff}, \code{sum_puiseuxRoot}, \code{sensitivity_eq}, \code{tendsto_sensitivity}, \code{norm_eigen_sub_le}}\par\medskip
+\texttt{DiscriminantAmbiguityAndWeyrNilpotentClassifier} (71)\\
+{\footnotesize \code{nu}, \code{shiftOp}, \code{mulVecLin_pow}, \code{nu_eq}, \code{nu_zero}, \code{ker_pow_mono}, \code{nu_mono}, \code{nu_le_card}, \code{nu_stable}, \code{nu_eq_nu_card}, \code{algMult}, \code{nu_le_algMult}, \code{finrank_range_pow_eq}, \code{nu_add_finrank_range}, \code{nu_succ_eq}, \code{weyr}, \code{weyr_succ_le}, \code{weyr_le_weyr_zero}, \code{weyr_zero}, \code{nu_succ_le_of_nu_one}, \code{ep_classify}, \code{dp_classify}, \code{algMult_eq_of_nu_one_eq_nu_two}, \code{ep_not_semisimple}, \code{nu_eq_zero_of_det_ne_zero}, \code{nu_eq_card_of_eq_smul}, \code{nu_one_eq}, \code{finrank_ker_eq_one_of}, \code{mulVec_fromBlocks_eq_zero_iff}, \code{finrank_ker_fromBlocks}, \code{fromBlocks_sub_smul_one}, \code{fromBlocks_pow}, \code{nu_fromBlocks}, \code{natDegree_derivative_of_monic}, \code{two_mul_div_two_aux}, \code{discr_X_sub_C_mul}, \code{comp3}, \code{A0}, \code{A1}, \code{A0_add_smul_A1}, \code{charpoly_comp3}, \code{charpoly_one}, \code{cubicG}, \code{charP}, \code{charpoly_pencil}, \code{cubicG_monic}, \code{cubicG_natDegree}, \code{discr_cubicG}, \code{discr_charP}, \code{discr_charP_ne_zero}, \code{rootMultiplicity_zero_discr}, \code{rootMultiplicity_two_discr}, \code{det_pencil}, \code{muPoly_pencil}, \code{dmuP_zero_zero}, \code{comp3_zero_pow_three}, \code{nu_comp3_zero_one}, \code{algMult_comp3_zero}, \code{nu_comp3_zero}, \code{nu_minus_four}, \code{nu_pencil_zero}, \code{algMult_pencil_zero}, \code{comp3_two_shift}, \code{nu_comp3_two_one}, \code{nu_comp3_two_two}, \code{nu_minus_two}, \code{nu_pencil_two_one}, \code{nu_pencil_two_two}, \code{algMult_pencil_two}, \code{dmuP_two}, \code{discriminant_ambiguity}}\par\medskip
+\texttt{GaloisJordanInvarianceOverQuadraticFields} (60)\\
+{\footnotesize \code{map_mulVec_comp}, \code{mulVec_map_eq_zero}, \code{finrank_ker_map}, \code{map_sub_smul_one}, \code{map_pow'}, \code{nu_map}, \code{algMult_map}, \code{evalFam}, \code{evalFam_map}, \code{nu_evalFam_conj}, \code{pencilK}, \code{pencilK_map}, \code{nu_pencilK_conj}, \code{algMult_pencilK_conj}, \code{eq_zero_of_add_mul_eq_zero}, \code{scalar_of_pencilK_eq_smul}, \code{eq_zero_of_finrank_ker_eq_card}, \code{eq_smul_of_nu_one_eq_card}, \code{no_isolated_irrational_dp2}, \code{sq_eq_trace_det}, \code{nu_one_of_singular}, \code{pow_eq_zero_of_trace_eq_zero}, \code{nu_two_of_nilpotent}, \code{nu_stable_of_trace_ne_zero}, \code{algMult_le_one_of_discr}, \code{det_eq_zero_of_algMult_pos}, \code{Cb}, \code{Db}, \code{B0}, \code{B1}, \code{pencilK_B}, \code{nu_pencilK_B}, \code{algMult_pencilK_B}, \code{Cb_sub_ne_zero}, \code{Db_sub_ne_zero}, \code{det_Cb_sub}, \code{det_Db_sub}, \code{trace_Cb_sub}, \code{trace_Db_sub}, \code{rat_sq_ne_two}, \code{rat_sq_ne_five}, \code{algMult_le_one_rational}, \code{factNotSqTwo}, \code{Q2}, \code{omega_sq_two}, \code{star_omega_two}, \code{ep2_sqrt2}, \code{ep2_sqrt2_conj}, \code{one_add_omega_irrational}, \code{factNotSqFive}, \code{Q5}, \code{omega_sq_five}, \code{star_omega_five}, \code{mu5}, \code{lam5}, \code{dp2_sqrt5}, \code{star_mu5}, \code{star_lam5}, \code{dp2_sqrt5_conj}, \code{mu5_irrational}}\par\medskip
+\texttt{OrthogonalSchurDeflationAndPrimitiveSturm} (33)\\
+{\footnotesize \code{frob}, \code{Jeps}, \code{Veps}, \code{VepsInv}, \code{Jeps_mul_Veps}, \code{Veps_mul_VepsInv}, \code{sum_sq_Veps}, \code{sum_sq_VepsInv}, \code{frob_Veps}, \code{frob_mul_frob}, \code{frob_mul_frob_ge}, \code{tendsto_inv_sqrt}, \code{tendsto_frob_mul_frob}, \code{adjoint_comp_isometry}, \code{norm_apply_of_adjoint_comp}, \code{opNorm_le_one_of_adjoint_comp}, \code{exists_isometry_onto}, \code{compress_pow}, \code{orthonormal_block_reduction}, \code{svSigns}, \code{signVariations}, \code{signVariations_congr}, \code{map_sign_zipWith_mul}, \code{signVariations_zipWith_mul}, \code{signVariations_map_mul}, \code{svSigns_map_neg}, \code{signVariations_map_neg}, \code{svSigns_le}, \code{signVariations_le}, \code{IsShield}, \code{isShield_convex}, \code{isShield_of_le}, \code{lt_of_isShield_not}}\par\medskip
+\end{flushleft}
+%% END GENERATED:inventory
+
+\begin{thebibliography}{99}
+\bibitem{Arnold1971} V.~I. Arnold, On matrices depending on parameters, Russian Math. Surveys 26 (1971), no.~2, 29--43, \url{https://doi.org/10.1070/RM1971v026n02ABEH003827}.
+\bibitem{Berry2004} M.~V. Berry, Physics of nonhermitian degeneracies, Czech. J. Phys. 54 (2004), 1039--1047, \url{https://doi.org/10.1023/B:CJOP.0000044002.05657.04}.
+\bibitem{Collins1967} G.~E. Collins, Subresultants and reduced polynomial remainder sequences, J. ACM 14 (1967), 128--142, \url{https://doi.org/10.1145/321371.321381}.
+\bibitem{Heiss2012} W.~D. Heiss, The physics of exceptional points, J. Phys. A 45 (2012), 444016, \url{https://doi.org/10.1088/1751-8113/45/44/444016}.
+\bibitem{Kato1966} T.~Kato, \emph{Perturbation Theory for Linear Operators}, Springer, Berlin, 1966, \url{https://doi.org/10.1007/978-3-642-53393-8}.
+\bibitem{Lidskii1966} V.~B. Lidskii, Perturbation theory of non-conjugate operators, Zh. Vychisl. Mat. Mat. Fiz. 6 (1966), 52--60; English transl. USSR Comput. Math. Math. Phys. 6 (1966), no.~1, 73--85, \url{https://doi.org/10.1016/0041-5553(66)90033-4}.
+\bibitem{MoroBurkeOverton1997} J.~Moro, J.~V. Burke and M.~L. Overton, On the Lidskii--Vishik--Lyusternik perturbation theory for eigenvalues of matrices with arbitrary Jordan structure, SIAM J. Matrix Anal. Appl. 18 (1997), 793--817, \url{https://doi.org/10.1137/S0895479895294666}.
+\bibitem{Wilkinson1965} J.~H. Wilkinson, \emph{The Algebraic Eigenvalue Problem}, Clarendon Press, Oxford, 1965.
+\bibitem{Yun1976} D.~Y.~Y. Yun, On square-free decomposition algorithms, in \emph{Proc. Third ACM Symposium on Symbolic and Algebraic Computation (SYMSAC '76)}, 1976, 26--35, \url{https://doi.org/10.1145/800205.806320}.
+\end{thebibliography}
+
+\end{document}

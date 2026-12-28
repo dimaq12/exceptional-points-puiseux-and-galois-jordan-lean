@@ -1,0 +1,17 @@
+name = "exceptional_points_puiseux_and_galois_jordan"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["ExceptionalPointsExact"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "ExceptionalPointsExact"
